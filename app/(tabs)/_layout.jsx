@@ -1,13 +1,40 @@
 import { Tabs } from 'expo-router';
+import { Text } from 'react-native';
+
+import { colors } from '../../constants/theme';
+import { useFavoritos } from '../../context/FavoritosContext';
+
+const icono = (glyph) =>
+  function TabIcon({ color }) {
+    return <Text style={{ fontSize: 22, color }}>{glyph}</Text>;
+  };
 
 export default function TabsLayout() {
+  const { favoritos } = useFavoritos();
+
   return (
-    <Tabs screenOptions={{ headerShown: false }}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.burgundy,
+        tabBarInactiveTintColor: '#A99A8E',
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
+        tabBarStyle: {
+          backgroundColor: colors.cream,
+          borderTopColor: colors.border,
+        },
+        tabBarBadgeStyle: {
+          backgroundColor: colors.gold,
+          color: colors.white,
+        },
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Catálogo',
-          tabBarLabel: 'Catálogo',
+          title: 'Tienda',
+          tabBarLabel: 'Tienda',
+          tabBarIcon: icono('✝'),
         }}
       />
       <Tabs.Screen
@@ -15,6 +42,8 @@ export default function TabsLayout() {
         options={{
           title: 'Favoritos',
           tabBarLabel: 'Favoritos',
+          tabBarIcon: icono('♥'),
+          tabBarBadge: favoritos.length > 0 ? favoritos.length : undefined,
         }}
       />
       <Tabs.Screen
@@ -22,6 +51,7 @@ export default function TabsLayout() {
         options={{
           title: 'Perfil',
           tabBarLabel: 'Perfil',
+          tabBarIcon: icono('☺'),
         }}
       />
     </Tabs>

@@ -1,87 +1,93 @@
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
-  Image,
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { products } from '../../data/products';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import ProductArt from '../../components/ProductArt';
+import { colors, serif } from '../../constants/theme';
+import { useFavoritos } from '../../context/FavoritosContext';
+import { useProduct } from '../../hooks/useProducts';
 
 export default function ProductDetail() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { favoritos, esFavorito, toggleFavorito } = useFavoritos();
+  const { producto: delCatalogo, loading } = useProduct(id);
 
-  const producto = products.find(
-    (item) => item.id === Number(id)
-  );
+  // Si el catálogo no responde, usamos el producto guardado en favoritos.
+  const producto = delCatalogo ?? favoritos.find((p) => p.id === Number(id));
 
-if (!producto) {
-  return (
-    <View style={[styles.center, { paddingTop: insets.top }]}>
-      <Text style={styles.errorTitle}>
-        Producto no encontrado
-      </Text>
+  if (!producto) {
+    return (
+      <View style={[styles.center, { paddingTop: insets.top }]}>
+        {loading ? (
+          <ActivityIndicator size="large" color={colors.burgundy} />
+        ) : (
+          <>
+            <Text style={styles.errorTitle}>Artículo no encontrado</Text>
+            <Pressable style={styles.back} onPress={() => router.back()}>
+              <Text style={styles.backArrow}>‹</Text>
+              <Text style={styles.backText}>Volver</Text>
+            </Pressable>
+          </>
+        )}
+      </View>
+    );
+  }
 
-      <Pressable
-        style={styles.back}
-        onPress={() => router.back()}
-      >
-        <Text style={styles.backArrow}>‹</Text>
-        <Text style={styles.backText}>Volver</Text>
-      </Pressable>
-    </View>
-  );
-}
+  const favorito = esFavorito(producto.id);
 
   return (
     <ScrollView
-        style={styles.screen}
-        contentContainerStyle={[
-          styles.container,
-          { paddingTop: insets.top + 8 },
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-      <Pressable
-        style={styles.back}
-        onPress={() => router.back()}
-      >
+      style={styles.screen}
+      contentContainerStyle={[styles.container, { paddingTop: insets.top + 8 }]}
+      showsVerticalScrollIndicator={false}
+    >
+      <Pressable style={styles.back} onPress={() => router.back()}>
         <Text style={styles.backArrow}>‹</Text>
         <Text style={styles.backText}>Volver</Text>
       </Pressable>
 
-      <Image
-        source={producto.imagen}
-        style={styles.image}
-        resizeMode="cover"
-      />
+      <View style={styles.artBox}>
+        <ProductArt emoji={producto.emoji} tono={producto.tono} size={240} />
+      </View>
 
       <View style={styles.info}>
-        <Text style={styles.category}>
-          {producto.categoria}
-        </Text>
+        <Text style={styles.category}>{producto.categoria}</Text>
 
-        <Text style={styles.name}>
-          {producto.nombre}
-        </Text>
+        <Text style={styles.name}>{producto.nombre}</Text>
 
         <Text style={styles.price}>
           $ {producto.precio.toLocaleString('es-AR')}
         </Text>
 
-        <View style={styles.divider} />
+        <Pressable
+          style={[styles.favButton, favorito && styles.favButtonActive]}
+          onPress={() => toggleFavorito(producto)}
+        >
+          <Text
+            style={[styles.favButtonText, favorito && styles.favButtonTextActive]}
+          >
+            {favorito ? '♥  Quitar de favoritos' : '♡  Agregar a favoritos'}
+          </Text>
+        </Pressable>
 
-        <Text style={styles.descriptionTitle}>
-          Descripción
-        </Text>
+        <View style={styles.divider}>
+          <View style={styles.dividerLine} />
+          <Text style={styles.dividerCross}>✝</Text>
+          <View style={styles.dividerLine} />
+        </View>
 
-        <Text style={styles.description}>
-          {producto.descripcion}
-        </Text>
+        <Text style={styles.descriptionTitle}>Descripción</Text>
+
+        <Text style={styles.description}>{producto.descripcion}</Text>
       </View>
     </ScrollView>
   );
@@ -90,7 +96,7 @@ if (!producto) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#F7FBFF',
+    backgroundColor: colors.cream,
   },
 
   container: {
@@ -101,28 +107,30 @@ const styles = StyleSheet.create({
   back: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 12,
     alignSelf: 'flex-start',
   },
 
   backArrow: {
     fontSize: 36,
-    lineHeight: 32,
-    color: '#102A43',
+    lineHeight: 34,
+    color: colors.burgundy,
     marginRight: 4,
   },
 
   backText: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#102A43',
+    fontWeight: '700',
+    color: colors.burgundy,
   },
 
-  image: {
-    width: '100%',
-    height: 320,
-    borderRadius: 22,
-    backgroundColor: '#E8EEF5',
+  artBox: {
+    alignItems: 'center',
+    paddingVertical: 14,
+    borderRadius: 26,
+    backgroundColor: colors.parchment,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
 
   info: {
@@ -130,44 +138,81 @@ const styles = StyleSheet.create({
   },
 
   category: {
-    color: '#0B5FFF',
-    fontSize: 13,
+    color: colors.gold,
+    fontSize: 12,
     fontWeight: '800',
     textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: 1.4,
   },
 
   name: {
-    color: '#102A43',
+    color: colors.burgundy,
+    fontFamily: serif,
     fontSize: 32,
-    fontWeight: '800',
+    fontWeight: '700',
     marginTop: 6,
   },
 
   price: {
-    color: '#1357C5',
-    fontSize: 25,
+    color: colors.ink,
+    fontSize: 26,
     fontWeight: '800',
-    marginTop: 12,
+    marginTop: 10,
+  },
+
+  favButton: {
+    marginTop: 20,
+    borderWidth: 1.5,
+    borderColor: colors.burgundy,
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+
+  favButtonActive: {
+    backgroundColor: colors.burgundy,
+  },
+
+  favButtonText: {
+    color: colors.burgundy,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+
+  favButtonTextActive: {
+    color: colors.goldLight,
   },
 
   divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginVertical: 26,
+  },
+
+  dividerLine: {
+    flex: 1,
     height: 1,
-    backgroundColor: '#DCE6F0',
-    marginVertical: 22,
+    backgroundColor: colors.border,
+  },
+
+  dividerCross: {
+    color: colors.gold,
+    fontSize: 20,
   },
 
   descriptionTitle: {
-    color: '#102A43',
-    fontSize: 20,
-    fontWeight: '800',
+    color: colors.ink,
+    fontFamily: serif,
+    fontSize: 22,
+    fontWeight: '700',
     marginBottom: 8,
   },
 
   description: {
-    color: '#52667A',
+    color: colors.muted,
     fontSize: 17,
-    lineHeight: 26,
+    lineHeight: 27,
   },
 
   center: {
@@ -175,25 +220,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
+    backgroundColor: colors.cream,
   },
 
   errorTitle: {
+    fontFamily: serif,
     fontSize: 22,
     fontWeight: '700',
-    color: '#102A43',
+    color: colors.ink,
     marginBottom: 16,
-  },
-
-  backButton: {
-    backgroundColor: '#0B5FFF',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 12,
-  },
-
-  backButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
   },
 });
