@@ -2,30 +2,14 @@ import { Tabs } from 'expo-router';
 import { Text } from 'react-native';
 
 import { colors } from '../../constants/theme';
-import { useFavoritos } from '../../context/FavoritosContext';
-import { CarritoProvider } from '../context/CarritoContext';
 import { useCarrito } from '../../context/CarritoContext';
+import { useFavoritos } from '../../context/FavoritosContext';
 
 const icono = (glyph) =>
   function TabIcon({ color }) {
     return <Text style={{ fontSize: 22, color }}>{glyph}</Text>;
   };
 
-<FavoritosProvider>
-  <CarritoProvider>
-    <StatusBar style="dark" />
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: colors.cream },
-      }}
-    >
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="producto/[id]" />
-    </Stack>
-  </CarritoProvider>
-</FavoritosProvider>
-  
 export default function TabsLayout() {
   const { favoritos } = useFavoritos();
   const { cantidadTotal } = useCarrito();
@@ -64,7 +48,6 @@ export default function TabsLayout() {
           tabBarBadge: cantidadTotal > 0 ? cantidadTotal : undefined,
         }}
       />
-
       <Tabs.Screen
         name="favoritos"
         options={{

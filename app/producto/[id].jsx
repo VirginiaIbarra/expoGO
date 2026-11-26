@@ -12,20 +12,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import ProductArt from '../../components/ProductArt';
 import { colors, serif } from '../../constants/theme';
+import { useCarrito } from '../../context/CarritoContext';
 import { useFavoritos } from '../../context/FavoritosContext';
 import { useProduct } from '../../hooks/useProducts';
-import { useCarrito } from '../../context/CarritoContext';
 
 export default function ProductDetail() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { favoritos, esFavorito, toggleFavorito } = useFavoritos();
+  const { agregarAlCarrito } = useCarrito();
   const { producto: delCatalogo, loading } = useProduct(id);
 
   // Si el catálogo no responde, usamos el producto guardado en favoritos.
   const producto = delCatalogo ?? favoritos.find((p) => p.id === Number(id));
-  const { agregarAlCarrito } = useCarrito();
 
   if (!producto) {
     return (
@@ -62,9 +62,6 @@ export default function ProductDetail() {
       contentContainerStyle={[styles.container, { paddingTop: insets.top + 8 }]}
       showsVerticalScrollIndicator={false}
     >
-      <Pressable style={styles.buyButton} onPress={comprar}>
-        <Text style={styles.buyButtonText}>🛒  Comprar</Text>
-      </Pressable>
       <Pressable style={styles.back} onPress={() => router.back()}>
         <Text style={styles.backArrow}>‹</Text>
         <Text style={styles.backText}>Volver</Text>
@@ -82,6 +79,10 @@ export default function ProductDetail() {
         <Text style={styles.price}>
           $ {producto.precio.toLocaleString('es-AR')}
         </Text>
+
+        <Pressable style={styles.buyButton} onPress={comprar}>
+          <Text style={styles.buyButtonText}>🛒  Comprar</Text>
+        </Pressable>
 
         <Pressable
           style={[styles.favButton, favorito && styles.favButtonActive]}
@@ -176,12 +177,12 @@ const styles = StyleSheet.create({
   },
 
   buyButton: {
-  marginTop: 20,
-  backgroundColor: colors.burgundy,
-  borderRadius: 14,
-  paddingVertical: 14,
-  alignItems: 'center',
-},
+    marginTop: 20,
+    backgroundColor: colors.burgundy,
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
 
   buyButtonText: {
     color: colors.goldLight,
@@ -190,7 +191,7 @@ const styles = StyleSheet.create({
   },
 
   favButton: {
-    marginTop: 20,
+    marginTop: 12,
     borderWidth: 1.5,
     borderColor: colors.burgundy,
     borderRadius: 14,
