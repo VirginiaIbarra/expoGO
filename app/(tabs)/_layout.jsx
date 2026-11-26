@@ -3,14 +3,32 @@ import { Text } from 'react-native';
 
 import { colors } from '../../constants/theme';
 import { useFavoritos } from '../../context/FavoritosContext';
+import { CarritoProvider } from '../context/CarritoContext';
+import { useCarrito } from '../../context/CarritoContext';
 
 const icono = (glyph) =>
   function TabIcon({ color }) {
     return <Text style={{ fontSize: 22, color }}>{glyph}</Text>;
   };
 
+<FavoritosProvider>
+  <CarritoProvider>
+    <StatusBar style="dark" />
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.cream },
+      }}
+    >
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="producto/[id]" />
+    </Stack>
+  </CarritoProvider>
+</FavoritosProvider>
+  
 export default function TabsLayout() {
   const { favoritos } = useFavoritos();
+  const { cantidadTotal } = useCarrito();
 
   return (
     <Tabs
@@ -37,6 +55,16 @@ export default function TabsLayout() {
           tabBarIcon: icono('✝'),
         }}
       />
+      <Tabs.Screen
+        name="carrito"
+        options={{
+          title: 'Carrito',
+          tabBarLabel: 'Carrito',
+          tabBarIcon: icono('🛒'),
+          tabBarBadge: cantidadTotal > 0 ? cantidadTotal : undefined,
+        }}
+      />
+
       <Tabs.Screen
         name="favoritos"
         options={{

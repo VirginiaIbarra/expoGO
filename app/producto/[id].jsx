@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,6 +14,7 @@ import ProductArt from '../../components/ProductArt';
 import { colors, serif } from '../../constants/theme';
 import { useFavoritos } from '../../context/FavoritosContext';
 import { useProduct } from '../../hooks/useProducts';
+import { useCarrito } from '../../context/CarritoContext';
 
 export default function ProductDetail() {
   const { id } = useLocalSearchParams();
@@ -23,6 +25,7 @@ export default function ProductDetail() {
 
   // Si el catálogo no responde, usamos el producto guardado en favoritos.
   const producto = delCatalogo ?? favoritos.find((p) => p.id === Number(id));
+  const { agregarAlCarrito } = useCarrito();
 
   if (!producto) {
     return (
@@ -44,12 +47,24 @@ export default function ProductDetail() {
 
   const favorito = esFavorito(producto.id);
 
+  const comprar = () => {
+    try {
+      agregarAlCarrito(producto);
+      Alert.alert('¡Listo!', 'Producto agregado al carrito');
+    } catch (e) {
+      Alert.alert('Error', 'No se pudo agregar al carrito');
+    }
+  };
+
   return (
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.container, { paddingTop: insets.top + 8 }]}
       showsVerticalScrollIndicator={false}
     >
+      <Pressable style={styles.buyButton} onPress={comprar}>
+        <Text style={styles.buyButtonText}>🛒  Comprar</Text>
+      </Pressable>
       <Pressable style={styles.back} onPress={() => router.back()}>
         <Text style={styles.backArrow}>‹</Text>
         <Text style={styles.backText}>Volver</Text>
@@ -158,6 +173,20 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: '800',
     marginTop: 10,
+  },
+
+  buyButton: {
+  marginTop: 20,
+  backgroundColor: colors.burgundy,
+  borderRadius: 14,
+  paddingVertical: 14,
+  alignItems: 'center',
+},
+
+  buyButtonText: {
+    color: colors.goldLight,
+    fontSize: 16,
+    fontWeight: '800',
   },
 
   favButton: {
